@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Audit Lens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- =========================================================
+       HALAMAN PERTAMA: MASUK & DAFTAR AKUN (EMAIL + PASSWORD)
+  ========================================================== -->
+  <main id="login-screen" class="login-screen">
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path d="m16 16-1.9-1.9"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="login-title">Smart Audit Lens</h1>
+            <p class="login-subtitle">Sistem Pemeriksaan Fisik Aset &amp; Perhitungan Persediaan</p>
+          </div>
+        </div>
+
+        <!-- TAB MASUK / DAFTAR AKUN -->
+        <div class="auth-tabs" role="tablist" aria-label="Pilihan Masuk atau Daftar">
+          <button type="button" class="auth-tab-btn active" id="tab-btn-signin" data-auth-tab="signin" role="tab" aria-selected="true">
+            Masuk
+          </button>
+          <button type="button" class="auth-tab-btn" id="tab-btn-signup" data-auth-tab="signup" role="tab" aria-selected="false">
+            Daftar Akun
+          </button>
+        </div>
+
+        <!-- FORM MASUK -->
+        <form id="signin-form" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="signin-email">Email <span class="required">*</span></label>
+            <input type="email" id="signin-email" placeholder="contoh: nama@smartaudit.id" required autocomplete="email">
+          </div>
+
+          <div class="form-group">
+            <label for="signin-password">Kata Sandi (Password) <span class="required">*</span></label>
+            <input type="password" id="signin-password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
+          </div>
+
+          <p id="signin-error" class="auth-error-banner" hidden></p>
+
+          <button type="submit" class="btn btn-primary btn-full btn-lg">Masuk ke Smart Audit Lens</button>
+        </form>
+
+        <!-- FORM DAFTAR AKUN (SIGN UP) -->
+        <form id="signup-form" class="auth-form" hidden novalidate>
+          <div class="form-group">
+            <label for="signup-name">Nama Lengkap <span class="required">*</span></label>
+            <input type="text" id="signup-name" placeholder="contoh: Andi Wijaya" required>
+          </div>
+
+          <div class="form-group">
+            <label for="signup-email">Email <span class="required">*</span></label>
+            <input type="email" id="signup-email" placeholder="contoh: andi@smartaudit.id" required autocomplete="email">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="signup-password">Kata Sandi <span class="required">*</span></label>
+              <input type="password" id="signup-password" placeholder="Minimal 6 karakter" required autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label for="signup-role">Peran Pengguna <span class="required">*</span></label>
+              <select id="signup-role" required>
+                <option value="Auditor Internal">Auditor Internal</option>
+                <option value="Kepala Gudang">Kepala Gudang</option>
+                <option value="Staf Gudang">Staf Gudang</option>
+                <option value="Staf Akuntansi">Staf Akuntansi</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="signup-error" class="auth-error-banner" hidden></p>
+
+          <button type="submit" class="btn btn-primary btn-full btn-lg">Daftar &amp; Masuk</button>
+        </form>
+
+        <!-- 4 AKUN CONTOH SIAP PAKAI (1 PER PERAN) -->
+        <div class="demo-accounts-box">
+          <div class="demo-accounts-header">
+            <span class="demo-label">Akun Contoh Siap Pakai (Klik untuk langsung masuk):</span>
+          </div>
+          <div class="demo-accounts-grid" id="demo-accounts-grid">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+      </div>
+
+      <p class="login-footer-note">
+        Smart Audit Lens &mdash; Kontrol Akses Berbasis Peran untuk Stock Opname &amp; Audit Aset
+      </p>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       APLIKASI UTAMA (TERSEMBUNYI SEBELUM PENGGUNA MASUK)
+  ========================================================== -->
+  <div id="app-shell" class="app-shell" hidden>
+    <!-- HEADER ATAS -->
+    <header class="app-header no-print">
+      <div class="header-inner">
+        <div class="header-brand">
+          <div class="brand-mark brand-mark-sm" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path d="m16 16-1.9-1.9"/>
+            </svg>
+          </div>
+          <div>
+            <span class="header-title">Smart Audit Lens</span>
+            <span class="header-subtitle">Pemeriksaan Fisik Aset &amp; Stock Opname</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="user-badge" title="Identitas Pengguna Aktif">
+            <div class="user-avatar" id="header-user-avatar">BS</div>
+            <div class="user-meta">
+              <div class="user-name-row">
+                <span id="header-user-name" class="user-name">-</span>
+                <span id="header-user-role" class="user-role-tag">-</span>
+              </div>
+              <span id="header-user-email" class="user-email">-</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-reset-data" class="btn btn-secondary btn-sm">Reset Data Simulasi</button>
+          <button type="button" id="btn-logout" class="btn btn-outline-danger btn-sm">Keluar</button>
+        </div>
+      </div>
+
+      <!-- NAVIGASI 4 TAB -->
+      <nav class="tab-nav" aria-label="Menu Utama Smart Audit Lens">
+        <div class="tab-nav-inner">
+          <button type="button" class="tab-btn active" data-tab="tab-inspection">
+            Pemeriksaan Lapangan
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-inventory">
+            Daftar Stok &amp; Selisih
+            <span id="badge-variance-count" class="tab-badge">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-findings">
+            Daftar Temuan &amp; Riwayat
+            <span id="badge-findings-count" class="tab-badge tab-badge-danger">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-report">
+            Laporan Hasil Audit
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <div class="app-content">
+      <!-- KARTU HAK AKSES PERAN AKTIF & PANDUAN SINGKAT -->
+      <section class="guide-card no-print" id="guide-card">
+        <div class="guide-header">
+          <div class="guide-title-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+            <h2>Panduan &amp; Wewenang Peran: <span id="guide-role-label">-</span></h2>
+          </div>
+          <button type="button" id="btn-toggle-guide" class="btn btn-ghost btn-sm" aria-expanded="true">
+            Tutup Panduan
+          </button>
+        </div>
+        <div id="guide-body" class="guide-body">
+          <div class="guide-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Pemeriksaan Lapangan</strong>
+              <p>Hanya <strong>Auditor Internal</strong> yang dapat mengaktifkan kamera/simulasi pindai, menghitung fisik barang, dan menyimpan temuan lapangan.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Tindak Lanjut &amp; Penyesuaian</strong>
+              <p><strong>Kepala Gudang</strong> menindaklanjuti temuan operasional &amp; mengesahkan laporan gudang. <strong>Staf Akuntansi</strong> menyetujui penyesuaian stok.</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Pemantauan &amp; Laporan</strong>
+              <p><strong>Staf Gudang</strong> memiliki akses lihat seluruh stok, temuan, dan riwayat. Laporan resmi dapat dicetak oleh Auditor Internal &amp; Staf Akuntansi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 1: PEMERIKSAAN LAPANGAN
+      ========================================================== -->
+      <section id="tab-inspection" class="tab-panel active">
+        <div class="panel-header">
+          <div>
+            <h1>Pemeriksaan Lapangan</h1>
+            <p class="panel-desc">Pilih lokasi pemeriksaan, pindai kode barang atau pilih dari daftar, lalu catat hasil hitungan fisik.</p>
+          </div>
+        </div>
+
+        <!-- BANNER PEMBATASAN PERAN JIKA BUKAN AUDITOR INTERNAL -->
+        <div id="inspection-role-banner" class="role-notice-banner" hidden>
+          <strong>Mode Baca Saja:</strong> <span id="inspection-role-notice-text"></span>
+        </div>
+
+        <div class="inspection-grid">
+          <!-- KOLOM KIRI: LOKASI, KAMERA, SIMULASI, & DAFTAR BARANG LOKASI -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Area Pemindaian &amp; Lokasi</h2>
+            </div>
+            <div class="card-body">
+              <div class="location-bar">
+                <div class="form-group flex-1">
+                  <label for="select-inspection-location">Lokasi Pemeriksaan Saat Ini</label>
+                  <select id="select-inspection-location">
+                    <option value="Gudang Utama - Rak A">Gudang Utama - Rak A</option>
+                    <option value="Gudang Utama - Rak B">Gudang Utama - Rak B</option>
+                    <option value="Ruang Kantor Lt. 2">Ruang Kantor Lt. 2</option>
+                    <option value="Ruang Server & IT">Ruang Server &amp; IT</option>
+                  </select>
+                </div>
+                <div class="location-btn-wrap">
+                  <button type="button" id="btn-toggle-camera" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                      <circle cx="12" cy="13" r="3"/>
+                    </svg>
+                    Aktifkan Kamera
+                  </button>
+                </div>
+              </div>
+
+              <!-- VIEWPORT KAMERA / AREA SIMULASI -->
+              <div id="scanner-box" class="scanner-box">
+                <video id="camera-video" class="camera-video" autoplay playsinline muted hidden></video>
+                <div id="scanner-overlay" class="scanner-overlay" hidden>
+                  <div class="scanner-frame"></div>
+                  <span class="scanner-overlay-text">Arahkan QR / Barcode barang ke dalam bingkai</span>
+                </div>
+                <div id="scanner-placeholder" class="scanner-placeholder">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                    <line x1="7" x2="17" y1="12" y2="12"/>
+                  </svg>
+                  <p class="placeholder-title">Area Simulasi Pemindaian</p>
+                  <p class="placeholder-sub">Kamera belum diaktifkan. Klik salah satu barang di bawah atau gunakan tombol simulasi cepat untuk memulai pemeriksaan.</p>
+                </div>
+              </div>
+              <p id="camera-status-msg" class="camera-status-msg" hidden></p>
+
+              <!-- 3 TOMBOL SIMULASI CEPAT -->
+              <div class="sim-section">
+                <span class="section-label">Simulasi Cepat Presentasi:</span>
+                <div class="sim-buttons">
+                  <button type="button" id="btn-sim-match" class="btn btn-sim btn-sim-green">
+                    Simulasi Barang Sesuai
+                  </button>
+                  <button type="button" id="btn-sim-wrong-loc" class="btn btn-sim btn-sim-red">
+                    Simulasi Salah Lokasi
+                  </button>
+                  <button type="button" id="btn-sim-unrecorded" class="btn btn-sim btn-sim-red">
+                    Simulasi Barang Tidak Tercatat
+                  </button>
+                </div>
+              </div>
+
+              <!-- DAFTAR BARANG DI LOKASI TERPILIH -->
+              <div class="location-items-wrap">
+                <div class="location-items-header">
+                  <span class="section-label">Daftar Barang di <strong id="lbl-current-location">Gudang Utama - Rak A</strong></span>
+                  <span id="lbl-location-count" class="count-pill">0 barang</span>
+                </div>
+                <div id="location-item-list" class="location-item-list">
+                  <!-- Diisi oleh JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KOLOM KANAN: KARTU DETAIL BARANG & FORM PEMERIKSAAN -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Detail Barang &amp; Input Hasil Cek</h2>
+            </div>
+            <div class="card-body">
+              <div id="scan-indicator" class="scan-indicator neutral">
+                <div class="indicator-dot"></div>
+                <div>
+                  <strong id="indicator-title">Siap Memeriksa</strong>
+                  <p id="indicator-desc">Pilih barang dari daftar lokasi atau tekan tombol simulasi untuk menampilkan detail barang.</p>
+                </div>
+              </div>
+
+              <form id="inspection-form" class="inspection-form">
+                <div id="unrecorded-fields" class="unrecorded-box" hidden>
+                  <p class="unrecorded-note">Barang fisik ditemukan di lokasi ini namun belum terdaftar di pembukuan. Lengkapi identitas barang di bawah untuk dicatat sebagai temuan.</p>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="input-unrecorded-code">Kode Sementara / Label</label>
+                      <input type="text" id="input-unrecorded-code" placeholder="misal: TMP-001">
+                    </div>
+                    <div class="form-group">
+                      <label for="input-unrecorded-name">Nama Barang Ditemukan</label>
+                      <input type="text" id="input-unrecorded-name" placeholder="misal: Kabel HDMI 5 Meter">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="input-unrecorded-price">Perkiraan Nilai Satuan (Rp)</label>
+                    <input type="number" id="input-unrecorded-price" min="0" step="1000" value="150000" class="input-numeric">
+                  </div>
+                </div>
+
+                <div id="registered-detail-grid" class="detail-grid">
+                  <div class="detail-item">
+                    <span class="detail-label">Kode Barang</span>
+                    <span id="detail-code" class="detail-value mono">-</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Lokasi Seharusnya</span>
+                    <span id="detail-expected-loc" class="detail-value">-</span>
+                  </div>
+                  <div class="detail-item detail-item-wide">
+                    <span class="detail-label">Nama Barang</span>
+                    <span id="detail-name" class="detail-value detail-name-strong">Belum ada barang dipilih</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Jumlah di Pembukuan</span>
+                    <span id="detail-book-qty" class="detail-value tabular">-</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="detail-label">Nilai Barang Satuan (Rp)</span>
+                    <span id="detail-unit-price" class="detail-value tabular">-</span>
+                  </div>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="input-physical-qty">Jumlah Fisik Ditemukan <span class="required">*</span></label>
+                    <input type="number" id="input-physical-qty" min="0" step="1" placeholder="0" class="input-numeric" required disabled>
+                  </div>
+                  <div class="form-group">
+                    <label>Perkiraan Selisih Unit</label>
+                    <div id="preview-diff" class="preview-diff-box tabular">-</div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="input-inspector-note">Catatan Pemeriksa</label>
+                  <textarea id="input-inspector-note" rows="3" placeholder="Tulis kondisi barang, alasan selisih, atau keterangan salah rak..." disabled></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" id="btn-start-check" class="btn btn-secondary" disabled>Mulai Pemeriksaan</button>
+                  <button type="submit" id="btn-save-check" class="btn btn-primary" disabled>Simpan Hasil Cek</button>
+                </div>
+                <p id="inspection-action-hint" class="action-hint-text" hidden></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: DAFTAR STOK & SELISIH
+      ========================================================== -->
+      <section id="tab-inventory" class="tab-panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h1>Daftar Stok &amp; Selisih</h1>
+            <p class="panel-desc">Rekonsiliasi jumlah pembukuan dan hasil hitung fisik beserta selisih nilai Rupiahnya.</p>
+          </div>
+        </div>
+
+        <div id="inventory-role-banner" class="role-notice-banner" hidden>
+          <span id="inventory-role-notice-text"></span>
+        </div>
+
+        <!-- 4 KOTAK RINGKASAN -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Jenis Barang</span>
+            <span id="kpi-total-items" class="kpi-value tabular">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Sudah Diperiksa</span>
+            <span id="kpi-checked-items" class="kpi-value tabular">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Bermasalah / Selisih</span>
+            <span id="kpi-variance-items" class="kpi-value kpi-danger tabular">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Selisih Nilai (Rp)</span>
+            <span id="kpi-variance-value" class="kpi-value tabular">Rp 0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="search" id="search-inventory" placeholder="Cari barang di Smart Audit Lens...">
+            </div>
+            <div class="filter-group" role="group" aria-label="Filter Status Barang">
+              <button type="button" class="filter-btn active" data-filter="all">Semua</button>
+              <button type="button" class="filter-btn" data-filter="match">Sesuai</button>
+              <button type="button" class="filter-btn" data-filter="variance">Selisih / Bermasalah</button>
+              <button type="button" class="filter-btn" data-filter="unchecked">Belum Dicek</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Lokasi</th>
+                  <th class="num">Jumlah Pembukuan</th>
+                  <th class="num">Hasil Hitung Fisik</th>
+                  <th class="num">Selisih Unit</th>
+                  <th class="num">Nilai Satuan (Rp)</th>
+                  <th class="num">Total Selisih (Rp)</th>
+                  <th>Status</th>
+                  <th>Persetujuan Akuntansi</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body">
+                <!-- Diisi oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: DAFTAR TEMUAN & RIWAYAT
+      ========================================================== -->
+      <section id="tab-findings" class="tab-panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h1>Daftar Temuan &amp; Riwayat</h1>
+            <p class="panel-desc">Tindak lanjut temuan operasional gudang dan catatan aktivitas pemeriksaan secara kronologis.</p>
+          </div>
+        </div>
+
+        <div class="findings-layout">
+          <div class="card">
+            <div class="card-header">
+              <h2>Daftar Barang Bermasalah (Temuan Audit)</h2>
+              <span id="findings-open-count" class="count-pill">0 perlu tindak lanjut</span>
+            </div>
+            <div class="card-body">
+              <div id="findings-list" class="findings-list">
+                <!-- Diisi oleh JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Riwayat Aktivitas Pemeriksaan</h2>
+              <span id="history-count" class="count-pill">0 catatan</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Pengguna (Email &amp; Peran)</th>
+                    <th>Kode Barang</th>
+                    <th>Lokasi</th>
+                    <th>Hasil Cek / Aksi</th>
+                    <th>Perubahan Angka</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body">
+                  <!-- Diisi oleh JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: LAPORAN HASIL AUDIT
+      ========================================================== -->
+      <section id="tab-report" class="tab-panel" hidden>
+        <div class="panel-header no-print">
+          <div>
+            <h1>Laporan Hasil Audit</h1>
+            <p class="panel-desc">Berita acara pemeriksaan fisik aset dan persediaan beserta status pengesahan gudang.</p>
+          </div>
+          <div class="report-actions">
+            <select id="select-report-location" aria-label="Pilih Lokasi Laporan">
+              <option value="Semua Lokasi">Semua Lokasi</option>
+              <option value="Gudang Utama - Rak A">Gudang Utama - Rak A</option>
+              <option value="Gudang Utama - Rak B">Gudang Utama - Rak B</option>
+              <option value="Ruang Kantor Lt. 2">Ruang Kantor Lt. 2</option>
+              <option value="Ruang Server & IT">Ruang Server &amp; IT</option>
+            </select>
+            <button type="button" id="btn-approve-warehouse-report" class="btn btn-navy">
+              Sahkan Laporan Gudang
+            </button>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary">
+              Unduh Excel (CSV)
+            </button>
+            <button type="button" id="btn-print-report" class="btn btn-primary">
+              Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="report-action-hint" class="role-notice-banner no-print" hidden>
+          <span id="report-action-hint-text"></span>
+        </div>
+
+        <!-- KERTAS DOKUMEN LAPORAN RESMI -->
+        <article class="report-paper" id="report-paper">
+          <div class="report-letterhead">
+            <div>
+              <span class="report-org">SMART AUDIT LENS</span>
+              <h2 class="report-doc-title">BERITA ACARA HASIL PEMERIKSAAN FISIK ASET &amp; PERSEDIAAN</h2>
+            </div>
+            <div class="report-doc-meta">
+              <div><strong>Nomor Dokumen:</strong> <span id="rep-doc-number">BAP-SAL-2026</span></div>
+              <div><strong>Tanggal Cetak:</strong> <span id="rep-date">-</span></div>
+            </div>
+          </div>
+
+          <div class="report-info-grid">
+            <div class="report-info-box">
+              <span class="report-info-label">Pengguna Aktif / Pencetak Laporan</span>
+              <strong id="rep-auditor-name">-</strong>
+              <span id="rep-auditor-email">-</span>
+            </div>
+            <div class="report-info-box">
+              <span class="report-info-label">Lokasi Pemeriksaan &amp; Status Pengesahan</span>
+              <strong id="rep-location">Semua Lokasi</strong>
+              <span id="rep-approval-status">Belum disahkan Kepala Gudang</span>
+            </div>
+          </div>
+
+          <div class="report-summary-grid">
+            <div class="report-sum-card">
+              <span>Total Nilai Pembukuan</span>
+              <strong id="rep-book-value" class="tabular">Rp 0</strong>
+            </div>
+            <div class="report-sum-card">
+              <span>Total Nilai Fisik Ditemukan</span>
+              <strong id="rep-physical-value" class="tabular">Rp 0</strong>
+            </div>
+            <div class="report-sum-card">
+              <span>Selisih Nilai Bersih</span>
+              <strong id="rep-diff-value" class="tabular">Rp 0</strong>
+            </div>
+          </div>
+
+          <h3 class="report-section-title">Daftar Selisih Barang &amp; Temuan Pemeriksaan</h3>
+          <div class="table-responsive">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Lokasi</th>
+                  <th class="num">Pembukuan</th>
+                  <th class="num">Fisik</th>
+                  <th class="num">Selisih</th>
+                  <th class="num">Nilai Selisih (Rp)</th>
+                  <th>Keterangan / Status</th>
+                </tr>
+              </thead>
+              <tbody id="rep-variance-body">
+                <!-- Diisi oleh JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="report-signatures">
+            <div class="sig-block">
+              <p>Disusun / Dicetak oleh,</p>
+              <div class="sig-space"></div>
+              <strong id="rep-sig-auditor">-</strong>
+              <span id="rep-sig-auditor-role">-</span>
+            </div>
+            <div class="sig-block">
+              <p>Disahkan oleh (Kepala Gudang),</p>
+              <div class="sig-space sig-space-stamped" id="rep-sig-warehouse-box">
+                <span id="rep-sig-stamp" class="sig-stamp" hidden>DISAHKAN</span>
+              </div>
+              <strong id="rep-sig-warehouse-name">Menunggu Pengesahan Kepala Gudang</strong>
+              <span id="rep-sig-warehouse-meta">Penanggung Jawab Gudang</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <!-- NOTIFIKASI TOAST -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
